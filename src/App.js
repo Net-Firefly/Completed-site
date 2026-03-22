@@ -2,6 +2,7 @@ import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import Spinner from 'react-bootstrap/Spinner';
 import Signup from './components/Signup';
 import Signin from './components/Signin';
 import Addproduct from './components/Addproduct';
@@ -17,6 +18,8 @@ function App() {
   const [cartCount, setCartCount] = useState(() => JSON.parse(localStorage.getItem('cart') || '[]').length)
   const [showProfileMenu, setShowProfileMenu] = useState(false)
   const [sessionWarning, setSessionWarning] = useState('')
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutMessage, setLogoutMessage] = useState('')
 
   useEffect(() => {
     const onUserUpdated = () => setUser(JSON.parse(localStorage.getItem('user') || 'null'))
@@ -45,10 +48,23 @@ function App() {
     return () => clearInterval(interval)
   }, [])
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (window.confirm('Do you really want to log out?')) {
+      setIsLoggingOut(true)
+      setLogoutMessage('Logging out...')
+
+      // Simulate logout processing
+      await new Promise(resolve => setTimeout(resolve, 1500))
+
       localStorage.removeItem('user')
       setShowProfileMenu(false)
+      setLogoutMessage('Successfully Logged out')
+
+      // Show success message briefly before refresh
+      await new Promise(resolve => setTimeout(resolve, 1200))
+
+      setIsLoggingOut(false)
+      setLogoutMessage('')
       window.dispatchEvent(new Event('userUpdated'))
     }
   }
@@ -60,6 +76,12 @@ function App() {
   return (
     <BrowserRouter>
       <div className="App">
+        {isLoggingOut && (
+          <div className="loader-overlay">
+            <Spinner animation="grow" variant="success" />
+            <p className="loader-text">{logoutMessage}</p>
+          </div>
+        )}
         <header className="app-header">
           <div className="header-main">
             <div className="brand-block">
